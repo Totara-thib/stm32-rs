@@ -53,6 +53,7 @@ jobs:
         with:
           repository: stm32-rs/stm32-rs-mmaps
           ssh-key: ${{ secrets.MMAPS_KEY }}
+          path: stm32-rs-mmaps
 
       - name: Download new mmaps
         if: steps.pr.outputs.number != ''
@@ -60,6 +61,8 @@ jobs:
         with:
           name: mmaps
           run_id: ${{ github.event.workflow_run.id }}
+          # keep it out of the checkout, only the memory maps are copied over
+          path: new-mmaps
 
       - name: Commit new mmaps
         if: steps.pr.outputs.number != ''
@@ -68,6 +71,8 @@ jobs:
           COMMIT: ${{ steps.pr.outputs.commit }}
           BRANCH: ${{ steps.pr.outputs.branch }}
         run: |
+          find new-mmaps -maxdepth 1 -type f -name '*.mmap' -exec cp {} stm32-rs-mmaps/ \;
+          cd stm32-rs-mmaps
           git checkout -b "$BRANCH"
           git add .
           git config user.name "stm32-rs builder"
